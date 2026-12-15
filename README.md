@@ -1,5 +1,11 @@
 # Saltwater
 
+---
+
+_**This fork is just for self-learning and experimenting purposes.**_
+
+---
+
 [![Build Status](https://travis-ci.org/jyn514/rcc.svg?branch=master)](https://travis-ci.org/jyn514/rcc)
 [Join us on Discord](https://discord.gg/BPER7PF)
 
