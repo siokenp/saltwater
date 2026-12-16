@@ -60,7 +60,12 @@ impl FileProcessor {
             code: ArcStr::clone(&chars),
             path: filename.clone().into(),
         };
-        let file = files.add(filename, source);
+        let file = files.add(filename.into_string().unwrap(), source);
+        // TODO: The likne above strangely causes type error, which
+        // seemingly a bug of rustc and rust-analyzer. For now, a
+        // dirty-and-quick fix is to change the type from OsString to
+        // String. Make sure this is a bug of compilers and send a bug
+        // report.
         Self {
             error_handler: ErrorHandler::default(),
             first_lexer: Lexer::new(file, chars, debug),
@@ -88,7 +93,8 @@ impl FileProcessor {
     }
     pub(super) fn add_file(&mut self, filename: PathBuf, source: Source) {
         let code = ArcStr::clone(&source.code);
-        let id = self.files.add(filename, source);
+        let id = self.files.add(filename.into_string().unwrap(), source);
+        // TODO: Ditto.
         self.includes
             .push(Lexer::new(id, code, self.first_lexer.debug));
     }
