@@ -482,7 +482,9 @@ fn pretty_print<T: std::fmt::Display>(
         .expect("start location should be in bounds");
     let buf = format!(
         "{}:{}:{} {}: {}\n",
-        file_db.name(file).to_string_lossy(),
+        file_db.name(file).to_string(),
+        // TODO: to_string_lossy() strangely causes no method error here.
+        // For now, replace it with to_string() as a quick fix.
         start.line.number(),
         start.column.number(),
         prefix,
