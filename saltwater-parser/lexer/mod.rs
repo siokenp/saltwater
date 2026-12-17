@@ -50,6 +50,7 @@ pub struct Lexer {
     error_handler: ErrorHandler<LexError>,
     /// Whether or not to display each token as it is processed
     debug: bool,
+    #[allow(dead_code)]
     given_newline_error: bool,
 }
 
@@ -113,7 +114,7 @@ impl Lexer {
         use std::mem;
 
         // if we're compiling on 16-bit, we have bigger problems
-        const_assert!(mem::size_of::<usize>() >= mem::size_of::<u32>());
+        const _: () = assert!(mem::size_of::<usize>() >= mem::size_of::<u32>());
         self.chars[self.location.offset as usize..].chars()
     }
 
@@ -587,6 +588,7 @@ pub(crate) trait LiteralParser {
     fn err(&mut self, err: Locatable<LexError>);
     fn warn(&mut self, err: Locatable<Warning>);
 
+    #[allow(dead_code)]
     fn err_loc<E: Into<LexError>>(&mut self, err: E, location: Location) {
         self.err(location.with(err.into()));
     }
