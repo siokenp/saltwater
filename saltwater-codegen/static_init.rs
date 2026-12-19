@@ -15,7 +15,7 @@ use saltwater_parser::data::{
     StorageClass, *,
 };
 
-const_assert!(PTR_SIZE <= std::usize::MAX as u16);
+const_assert!(PTR_SIZE <= usize::MAX as u16);
 const ZERO_PTR: [u8; PTR_SIZE as usize] = [0; PTR_SIZE as usize];
 
 macro_rules! cast {
@@ -404,10 +404,10 @@ fn into_bytes(
         LiteralValue::Float(f) => Ok(match ir_type {
             types::F32 => {
                 let cast = f as f32;
-                if (f64::from(cast) - f).abs() >= std::f64::EPSILON {
+                if (f64::from(cast) - f).abs() >= f64::EPSILON {
                     let warning = format!(
                         "conversion from double to float loses precision ({} is different from {} by more than DBL_EPSILON ({}))",
-                        f, std::f64::EPSILON, f64::from(cast)
+                        f, f64::EPSILON, f64::from(cast)
                     );
                     error_handler.warn(&warning, *location);
                 }
