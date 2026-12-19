@@ -62,8 +62,8 @@ impl<T, E> Program<T, E> {
 pub use analyze::{Analyzer, PureAnalyzer};
 pub use data::*;
 // https://github.com/rust-lang/rust/issues/64762
-#[allow(unreachable_pub)]
-pub use lex::{Definition, Lexer, PreProcessor, PreProcessorBuilder};
+//#[allow(unreachable_pub)]
+pub use lexer::{Definition, Lexer, PreProcessor, PreProcessorBuilder};
 pub use parse::Parser;
 
 #[macro_use]
@@ -74,10 +74,10 @@ pub mod arch;
 pub mod data;
 mod fold;
 pub mod intern;
-mod lex;
+mod lexer;
 mod parse;
 
-pub use lex::replace;
+pub use lexer::replace;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
