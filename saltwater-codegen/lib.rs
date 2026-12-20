@@ -372,7 +372,7 @@ pub fn compile<B: Backend>(module: Module<B>, buf: &str, opt: Opt) -> Program<Mo
         let current = match &meta.ctype {
             Type::Function(func_type) => match decl.data.init {
                 Some(Initializer::FunctionBody(stmts)) => {
-                    compiler.compile_func(decl.data.symbol, &func_type, stmts, decl.location)
+                    compiler.compile_func(decl.data.symbol, func_type, stmts, decl.location)
                 }
                 None => compiler.declare_func(decl.data.symbol, false).map(|_| ()),
                 _ => unreachable!("functions can only be initialized by a FunctionBody"),
@@ -420,7 +420,7 @@ pub fn link(obj_file: &Path, output: &Path) -> Result<(), std::io::Error> {
 
     // link the .o file using host linker
     let status = Command::new("cc")
-        .args(&[&obj_file, Path::new("-o"), output])
+        .args([obj_file, Path::new("-o"), output])
         .status()
         .map_err(|err| {
             if err.kind() == ErrorKind::NotFound {
