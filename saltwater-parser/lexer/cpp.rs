@@ -350,7 +350,7 @@ impl<'a> PreProcessor<'a> {
             PathBuf::from(format!("/usr/include/{}", system_path)).into(),
             Path::new("/usr/include").into(),
         ];
-        search_path.extend(user_search_path.into_iter());
+        search_path.extend(user_search_path);
 
         let file_processor = FileProcessor::new(chars, filename, debug);
 

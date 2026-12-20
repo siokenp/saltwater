@@ -279,8 +279,7 @@ impl<B: Backend> Compiler<B> {
                 ),
                 Type::Struct(struct_ref) => {
                     let mut current_offset = 0;
-                    for (member, init) in struct_ref.members().iter().zip(initializers.into_iter())
-                    {
+                    for (member, init) in struct_ref.members().iter().zip(initializers) {
                         let size_host: usize = member
                             .ctype
                             .sizeof()
