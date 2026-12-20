@@ -1027,10 +1027,9 @@ impl LiteralToken {
                 } else {
                     buf.parse()?
                 };
-                let should_be_zero = buf.chars().all(|c| match c {
-                    '.' | '+' | '-' | 'e' | 'p' | '0' => true,
-                    _ => false,
-                });
+                let should_be_zero = buf
+                    .chars()
+                    .all(|c| matches!(c, '.' | '+' | '-' | 'e' | 'p' | '0'));
                 if float == 0.0 && !should_be_zero {
                     Err(SyntaxError::FloatUnderflow)
                 } else {

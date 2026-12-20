@@ -617,25 +617,13 @@ impl CompileError {
 
 impl Error {
     pub fn is_lex_err(&self) -> bool {
-        if let Error::Lex(_) = self {
-            true
-        } else {
-            false
-        }
+        matches!(self, Error::Lex(_))
     }
     pub fn is_syntax_err(&self) -> bool {
-        if let Error::Syntax(_) = self {
-            true
-        } else {
-            false
-        }
+        matches!(self, Error::Syntax(_))
     }
     pub fn is_semantic_err(&self) -> bool {
-        if let Error::Semantic(_) = self {
-            true
-        } else {
-            false
-        }
+        matches!(self, Error::Semantic(_))
     }
 }
 
