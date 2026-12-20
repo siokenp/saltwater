@@ -541,9 +541,7 @@ impl Iterator for Lexer {
                     }
                 },
                 x => {
-                    return Err(self
-                        .span(span_start)
-                        .with(LexError::UnknownToken(x as char)));
+                    return Err(self.span(span_start).with(LexError::UnknownToken(x)));
                 }
             };
             // We've seen a token if this isn't # or whitespace
@@ -604,7 +602,7 @@ pub(crate) trait LiteralParser {
     /// If the next character is `item`, consume it and return true.
     /// Otherwise, return false.
     fn match_next(&mut self, item: char) -> bool {
-        if self.peek().map_or(false, |c| c == item) {
+        if self.peek() == Some(item) {
             self.next_char();
             true
         } else {
@@ -651,7 +649,7 @@ pub(crate) trait LiteralParser {
                         }
                         '\0'..='\x7f' => {
                             self.warn_loc(
-                                &format!("unknown character escape '\\{}'", c),
+                                format!("unknown character escape '\\{}'", c),
                                 self.span(self.get_location().offset - 1),
                             );
                             c as u8
@@ -815,9 +813,10 @@ pub(crate) trait LiteralParser {
         let mut whitespace = String::new();
         loop {
             // whitespace
-            while self.peek().map_or(false, |c| {
-                c.is_ascii_whitespace() && !(stop_at_newline && c == '\n')
-            }) {
+            while self
+                .peek()
+                .is_some_and(|c| c.is_ascii_whitespace() && !(stop_at_newline && c == '\n'))
+            {
                 if let Some(c) = self.next_char() {
                     whitespace.push(c);
                 }
