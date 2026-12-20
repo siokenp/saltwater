@@ -182,6 +182,10 @@ mod codegen_impls {
                 _ => types::INVALID,
             }
         }
+        #[allow(
+            clippy::result_unit_err,
+            reason = "preserve existing signature during baseline CI cleanup"
+        )]
         pub fn member_offset(&self, member: InternedStr) -> Result<u64, ()> {
             match self {
                 Type::Struct(stype) => Ok(stype.offset(member)),
