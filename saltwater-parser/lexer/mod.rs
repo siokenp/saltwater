@@ -138,13 +138,13 @@ impl Lexer {
     fn parse_num(&mut self, start: char) -> Result<Token, LexError> {
         // start - '0' breaks for hex digits
         assert!(
-            '0' <= start && start <= '9',
+            start.is_ascii_digit(),
             "main loop should only pass [0-9] as start to parse_num"
         );
         let span_start = self.get_location().offset - 1; // -1 for `start`
         let float_literal = |f| Token::Literal(LiteralToken::Float(f));
         let mut buf = String::new();
-        buf.push(start as char);
+        buf.push(start);
         // check for radix other than 10 - but if we see '.', use 10
         let radix = if start == '0' {
             if self.match_next('b') {
@@ -177,7 +177,7 @@ impl Lexer {
         if let Some('e') | Some('E') | Some('p') | Some('P') = self.peek() {
             self.parse_exponent(radix == Radix::Hexadecimal)?;
             self.consume_float_suffix();
-            return Ok(self.slice(span_start)).map(float_literal);
+            return Ok(float_literal(self.slice(span_start)));
         }
         let literal = if self.match_next('u') || self.match_next('U') {
             LiteralToken::UnsignedInt(self.slice(span_start))
@@ -686,7 +686,7 @@ pub(crate) trait LiteralParser {
         // at most 3 digits in an octal constant, `start` is the first so only 2 possible left
         for _ in 0..2 {
             match self.peek() {
-                Some(c) if '0' <= c && c < '8' => {
+                Some(c) if ('0'..'8').contains(&c) => {
                     self.next_char();
                     base <<= 3; // base *= 8
                     base += to_digit(c);

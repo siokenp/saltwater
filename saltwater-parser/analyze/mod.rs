@@ -379,7 +379,7 @@ impl PureAnalyzer {
         // back to type specifiers
         // TODO: maybe use `iter!` macro instead of `vec!` to avoid an allocation?
         // https://play.rust-lang.org/?gist=0535aa4f749a14cb1b28d658446f3c13
-        for (spec, new_ctype) in vec![
+        for (spec, new_ctype) in [
             (Bool, Type::Bool),
             (Char, Type::Char(signed)),
             (Short, Type::Short(signed)),
