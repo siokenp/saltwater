@@ -328,15 +328,15 @@ impl TryFrom<Keyword> for StorageClass {
     }
 }
 
-impl Default for StorageClass {
-    fn default() -> StorageClass {
-        StorageClass::Auto
-    }
-}
+// impl Default for StorageClass {
+//     fn default() -> StorageClass {
+//         StorageClass::Auto
+//     }
+// }
 
 impl Display for StorageClass {
     fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-        write!(f, "{}", &format!("{:?}", self).to_lowercase())
+        write!(f, "{}", format!("{:?}", self).to_lowercase())
     }
 }
 
