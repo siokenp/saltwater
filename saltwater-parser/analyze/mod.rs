@@ -1249,18 +1249,16 @@ impl FunctionAnalyzer<'_> {
             let object = object.get();
             match &object.ctype {
                 Type::Struct(StructType::Named(name, members))
-                | Type::Union(StructType::Named(name, members)) => {
+                | Type::Union(StructType::Named(name, members))
                     if members.get().is_empty()
-                        // `extern struct s my_s;` and `typedef struct s S;` are fine
                         && object.storage_class != StorageClass::Extern
-                        && object.storage_class != StorageClass::Typedef
-                    {
-                        // struct s my_s;
-                        self.analyzer.error_handler.error(
-                            SemanticError::ForwardDeclarationIncomplete(*name, object.id),
-                            location,
-                        );
-                    }
+                        && object.storage_class != StorageClass::Typedef =>
+                {
+                    // struct s my_s;
+                    self.analyzer.error_handler.error(
+                        SemanticError::ForwardDeclarationIncomplete(*name, object.id),
+                        location,
+                    );
                 }
                 _ => {}
             }
