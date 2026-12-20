@@ -559,7 +559,7 @@ mod jit {
             let main: unsafe extern "C" fn(i32, *const *const u8) -> i32 =
                 std::mem::transmute(main);
             // though transmute is safe, invoking this function is unsafe because we invoke C code.
-            Some(main(argc, argv.as_ptr() as *const *const u8))
+            Some(main(argc, argv.as_ptr()))
         }
     }
 }
