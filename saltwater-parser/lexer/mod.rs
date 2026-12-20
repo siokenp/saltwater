@@ -199,7 +199,6 @@ impl Lexer {
     fn parse_float(&mut self, radix: Radix, span_start: u32) -> Result<Substr, LexError> {
         // parse fraction: second {digits} in regex
         while let Some(c) = self.peek() {
-            let c = c as char;
             if c.is_digit(radix.as_u8().into()) {
                 self.next_char();
             } else {
@@ -219,7 +218,7 @@ impl Lexer {
     // should only be called at the end of a number. mostly error handling
     fn parse_exponent(&mut self, hex: bool) -> Result<(), LexError> {
         let is_digit =
-            |c: Option<char>| c.map_or(false, |c| (c as char).is_digit(10) || c == '+' || c == '-');
+            |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit() || c == '+' || c == '-');
         if hex {
             if self.match_next('p') || self.match_next('P') {
                 if !is_digit(self.peek()) {
@@ -234,8 +233,7 @@ impl Lexer {
             self.next_char();
         }
         while let Some(c) = self.peek() {
-            let c = c as char;
-            if !(c).is_digit(10) {
+            if !(c).is_ascii_digit() {
                 break;
             }
             self.next_char();
@@ -254,7 +252,7 @@ impl Lexer {
         };
         let mut saw_digit = false;
         while let Some(c) = self.peek() {
-            match parse_digit(c as char)? {
+            match parse_digit(c)? {
                 Some(_) => {
                     self.next_char();
                     saw_digit = true;
