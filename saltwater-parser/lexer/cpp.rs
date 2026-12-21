@@ -340,8 +340,8 @@ impl<'a> PreProcessor<'a> {
             "__STDC_NO_COMPLEX__".into() => int_def(1),
             "__STDC_NO_THREADS__".into() => int_def(1),
             "__STDC_NO_VLA__".into() => int_def(1),
-            "__DATE__".into() => str_def(&now.format("%b %_d %Y")),
-            "__TIME__".into() => str_def(&now.format("%H:%M:%S")),
+            "__DATE__".into() => str_def(now.format("%b %_d %Y")),
+            "__TIME__".into() => str_def(now.format("%H:%M:%S")),
         };
         definitions.extend(user_definitions);
         let mut search_path = vec![
@@ -350,7 +350,7 @@ impl<'a> PreProcessor<'a> {
             PathBuf::from(format!("/usr/include/{}", system_path)).into(),
             Path::new("/usr/include").into(),
         ];
-        search_path.extend(user_search_path.into_iter());
+        search_path.extend(user_search_path);
 
         let file_processor = FileProcessor::new(chars, filename, debug);
 
@@ -425,12 +425,13 @@ impl<'a> PreProcessor<'a> {
     /// Otherwise, return `None`.
     fn next_cpp_token(&mut self) -> Option<CppResult<CppToken>> {
         let next_token = self.file_processor.next()?;
-        let is_hash = match next_token {
+        let is_hash = matches!(
+            next_token,
             Ok(Locatable {
-                data: Token::Hash, ..
-            }) => true,
-            _ => false,
-        };
+                data: Token::Hash,
+                ..
+            })
+        );
         Some(if is_hash && !self.file_processor.seen_line_token() {
             let line = self.file_processor.line();
             match self.file_processor.next_non_whitespace()? {

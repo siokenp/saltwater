@@ -328,15 +328,15 @@ impl TryFrom<Keyword> for StorageClass {
     }
 }
 
-impl Default for StorageClass {
-    fn default() -> StorageClass {
-        StorageClass::Auto
-    }
-}
+// impl Default for StorageClass {
+//     fn default() -> StorageClass {
+//         StorageClass::Auto
+//     }
+// }
 
 impl Display for StorageClass {
     fn fmt(&self, f: &mut Formatter) -> fmt::Result {
-        write!(f, "{}", &format!("{:?}", self).to_lowercase())
+        write!(f, "{}", format!("{:?}", self).to_lowercase())
     }
 }
 
@@ -355,7 +355,7 @@ impl Display for Qualifiers {
             (false, true) => "_Noreturn",
             (false, false) => "",
         };
-        if basic_quals != "" && func_quals != "" {
+        if !basic_quals.is_empty() && !func_quals.is_empty() {
             basic_quals.push(' ');
         }
         basic_quals.push_str(func_quals);
