@@ -373,7 +373,7 @@ pub(crate) mod test {
     use crate::data::ast::ExternalDeclaration;
     use crate::data::lex::test::cpp;
     use crate::data::*;
-    use crate::lex::PreProcessor;
+    use crate::lexer::PreProcessor;
     use proptest::prelude::*;
 
     pub(crate) type ParseType = CompileResult<Locatable<ExternalDeclaration>>;

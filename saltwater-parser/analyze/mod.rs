@@ -1329,7 +1329,7 @@ impl UnitSpecifier {
 pub(crate) mod test {
     use super::{Error, *};
     use crate::data::types::{ArrayType, FunctionType, Type::*};
-    use crate::lex::PreProcessor;
+    use crate::lexer::PreProcessor;
     use crate::parse::test::*;
 
     pub(crate) fn analyze<'c, 'input: 'c, P, A, R, S, E>(
