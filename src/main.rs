@@ -245,7 +245,7 @@ fn main() {
 
     // NOTE: only holds valid UTF-8; will panic otherwise
     let mut buf = String::new();
-    opt.opt.filename = if opt.opt.filename == PathBuf::from("-") {
+    opt.opt.filename = if opt.opt.filename == *"-" {
         io::stdin().read_to_string(&mut buf).unwrap_or_else(|err| {
             eprintln!("Failed to read stdin: {}", err);
             process::exit(1);
@@ -328,6 +328,9 @@ fn parse_args() -> Result<(BinOpt, PathBuf), pico_args::Error> {
         .unwrap_or_else(|| "a.out".into());
     let max_errors = input
         .opt_value_from_fn("--max-errors", |s| {
+            #[allow(
+                clippy::from_str_radix_10,
+                reason = "change this to s.parse::<usize> as clippy suggested causes an ownership error")]
             usize::from_str_radix(s, 10).map(NonZeroUsize::new)
         })?
         .unwrap_or_else(|| Some(NonZeroUsize::new(10).unwrap()));
@@ -482,7 +485,8 @@ fn pretty_print<T: std::fmt::Display>(
         .expect("start location should be in bounds");
     let buf = format!(
         "{}:{}:{} {}: {}\n",
-        file_db.name(file).to_string(),
+        file_db.name(file),
+        // file_db.name(file).to_string(),
         // TODO: to_string_lossy() strangely causes no method error here.
         // For now, replace it with to_string() as a quick fix.
         start.line.number(),
@@ -538,9 +542,9 @@ mod backtrace {
     use color_backtrace::termcolor::{self, StandardStream};
     use color_backtrace::BacktracePrinter;
 
-    impl Into<termcolor::ColorChoice> for ColorChoice {
-        fn into(self) -> termcolor::ColorChoice {
-            match self {
+    impl From<ColorChoice> for termcolor::ColorChoice {
+        fn from(val: ColorChoice) -> Self {
+            match val {
                 ColorChoice::Always => termcolor::ColorChoice::Always,
                 ColorChoice::Auto => termcolor::ColorChoice::Auto,
                 ColorChoice::Never => termcolor::ColorChoice::Never,
