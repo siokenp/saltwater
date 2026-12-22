@@ -1,6 +1,6 @@
 [package]
 name = "saltwater"
-version = "0.11.0"
+version = "0.11.1"
 authors = [
   "Jynn Nelson <github@jyn.dev>",
   "Graham Scheaffer <me@gisch.dev>",
@@ -9,10 +9,11 @@ authors = [
   "Kevin Becker <k.becker@byter.dev>",
   "Hunter Damron <hdamron@email.sc.edu>",
   "Justus K <justus.k@protonmail.com>",
+  "siokenp <siokenp@gmail.com>"
 ]
 edition = "2018"
 description = "A C compiler written in Rust, with a focus on good error messages."
-repository = "https://github.com/jyn514/saltwater/"
+repository = "https://github.com/siokenp/saltwater/"
 readme = "README.md"
 categories = ["development-tools", "parser-implementations"]
 license = "BSD-3-Clause"
