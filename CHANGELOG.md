@@ -3,6 +3,16 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-22
+
+This release compiles with the current stable Rust toolchain and passes all tests under GitHub Actions CI.
+
+- Modernized deprecated code.
+- Applied workarounds for `OsString` type-inference quirks.
+- Fixed all Clippy warnings and doctest errors.
+- Migrated CI from Travis CI to GitHub Actions.
+- Simplified documentation for this prosonal fork.
+
 ## [0.11.0] - 2020-07-24
 
 This release is the first time that `saltwater` can compile hello world without any workaround on a GNU libc platform!
