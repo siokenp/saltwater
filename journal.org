@@ -1,9 +1,0 @@
-- 2026-12-17 22:38:16
-Works on linux.
-#+begin_example
-Make quick-fixes for errors
-
-commit b4c20ab731a53ffe4a5634f20d7d6263b84a4c06
-Author: siokenp <siokenp@gmail.com>
-Date:   Wed Dec 16 23:05:53 2026 +0900
-#+end_example
