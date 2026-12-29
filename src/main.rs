@@ -17,6 +17,22 @@ use tempfile::NamedTempFile;
 static ERRORS: AtomicUsize = AtomicUsize::new(0);
 static WARNINGS: AtomicUsize = AtomicUsize::new(0);
 
+use std::io::IsTerminal;
+
+enum OutputStream {
+    Stdout,
+    Stderr,
+}
+
+impl OutputStream {
+    fn is_terminal(self) -> bool {
+        match self {
+            OutputStream::Stdout => std::io::stdout().is_terminal(),
+            OutputStream::Stderr => std::io::stderr().is_terminal(),
+        }
+    }
+}
+
 const HELP: &str = concat!(
     env!("CARGO_PKG_NAME"), " ", env!("CARGO_PKG_VERSION"), "\n",
     "Jynn Nelson <github@jyn.dev>\n",
@@ -82,11 +98,11 @@ enum ColorChoice {
 }
 
 impl ColorChoice {
-    fn use_color_for(self, stream: atty::Stream) -> bool {
+    fn use_color_for(self, stream: OutputStream) -> bool {
         match self {
             ColorChoice::Always => true,
             ColorChoice::Never => false,
-            ColorChoice::Auto => atty::is(stream),
+            ColorChoice::Auto => stream.is_terminal(),
         }
     }
 }
@@ -208,7 +224,7 @@ fn handle_warnings(warnings: VecDeque<CompileWarning>, file_db: &Files, color: C
         msgs[rng.gen_range(0, msgs.len())]
     };
 
-    let tag = if color.use_color_for(atty::Stream::Stdout) {
+    let tag = if color.use_color_for(OutputStream::Stdout) {
         Color::Yellow.bold().paint(warn)
     } else {
         AnsiString::from(warn)
@@ -464,7 +480,7 @@ fn error<T: std::fmt::Display>(msg: T, location: Location, file_db: &Files, colo
         msgs[rng.gen_range(0, msgs.len())]
     };
 
-    let prefix = if color.use_color_for(atty::Stream::Stdout) {
+    let prefix = if color.use_color_for(OutputStream::Stdout) {
         Color::Red.bold().paint(err)
     } else {
         AnsiString::from(err)
@@ -528,7 +544,7 @@ fn get_errors() -> usize {
 }
 
 fn fatal<T: std::fmt::Display>(msg: T, code: i32, color: ColorChoice) -> ! {
-    if color.use_color_for(atty::Stream::Stderr) {
+    if color.use_color_for(OutputStream::Stderr) {
         eprintln!("{}: {}", Color::Black.bold().paint("fatal"), msg);
     } else {
         eprintln!("fatal: {}", msg);
