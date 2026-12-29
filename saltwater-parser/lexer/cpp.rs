@@ -1913,8 +1913,11 @@ h",
         fn assert_same_datetime(src: &str, cpp_src: &str, datetime: OffsetDateTime) {
             let mut preprocessor = PreProcessorBuilder::new(src).build();
             preprocessor.definitions.extend(map! {
-                "__DATE__".into() => str_def(&datetime.format("%b %_d %Y")),
-                "__TIME__".into() => str_def(&datetime.format("%H:%M:%S")),
+                "__DATE__".into() => str_def(&datetime.format(format_description!("[month repr:short] [day padding:space] [year]")).unwrap()),
+                "__TIME__".into() => str_def(&datetime.format(format_description!("[hour]:[minute]:[second]")).unwrap()),
+
+                // "__DATE__".into() => str_def(&datetime.format("%b %_d %Y")),
+                // "__TIME__".into() => str_def(&datetime.format("%H:%M:%S")),
             });
             assert!(
                 is_same_preprocessed(preprocessor, cpp(cpp_src)),
@@ -1934,12 +1937,13 @@ h",
         assert_same_datetime(
             "__DATE__|__TIME__",
             "\"Jan  1 1970\"|\"00:00:00\"",
-            OffsetDateTime::unix_epoch(),
+            OffsetDateTime::UNIX_EPOCH,
         );
         assert_same_datetime(
             "__DATE__|__TIME__",
             "\"Aug 16 2020\"|\"14:58:36\"",
-            OffsetDateTime::from_unix_timestamp(1_597_589_916),
+            OffsetDateTime::from_unix_timestamp(1_597_589_916).unwrap(),
+            // OffsetDateTime::from_unix_timestamp(1_597_589_916),
         );
 
         // Assert current date and time work (without checking value)
