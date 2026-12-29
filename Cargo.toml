@@ -22,7 +22,7 @@ default-run = "swcc"
 documentation = "https://docs.rs/saltwater"
 
 [dependencies]
-ansi_term = "0.12"
+nu-ansi-term = "0.50"
 arcstr = "0.2"
 tempfile = "3"
 pico-args = { version = "0.3.4", features = ["short-space-opt"] }
