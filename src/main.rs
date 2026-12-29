@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use ansi_term::{ANSIString, Colour};
 use arcstr::ArcStr;
+use nu_ansi_term::{AnsiString, Color};
 use pico_args::Arguments;
 use saltwater_codegen::{assemble, compile, link};
 use saltwater_parser::data::{error::CompileWarning, Location};
@@ -209,9 +209,9 @@ fn handle_warnings(warnings: VecDeque<CompileWarning>, file_db: &Files, color: C
     };
 
     let tag = if color.use_color_for(atty::Stream::Stdout) {
-        Colour::Yellow.bold().paint(warn)
+        Color::Yellow.bold().paint(warn)
     } else {
-        ANSIString::from(warn)
+        AnsiString::from(warn)
     };
     for warning in warnings {
         print!(
@@ -465,16 +465,16 @@ fn error<T: std::fmt::Display>(msg: T, location: Location, file_db: &Files, colo
     };
 
     let prefix = if color.use_color_for(atty::Stream::Stdout) {
-        Colour::Red.bold().paint(err)
+        Color::Red.bold().paint(err)
     } else {
-        ANSIString::from(err)
+        AnsiString::from(err)
     };
     print!("{}", pretty_print(prefix, msg, location, file_db,));
 }
 
 #[must_use]
 fn pretty_print<T: std::fmt::Display>(
-    prefix: ANSIString,
+    prefix: AnsiString,
     msg: T,
     location: Location,
     file_db: &Files,
@@ -529,7 +529,7 @@ fn get_errors() -> usize {
 
 fn fatal<T: std::fmt::Display>(msg: T, code: i32, color: ColorChoice) -> ! {
     if color.use_color_for(atty::Stream::Stderr) {
-        eprintln!("{}: {}", Colour::Black.bold().paint("fatal"), msg);
+        eprintln!("{}: {}", Color::Black.bold().paint("fatal"), msg);
     } else {
         eprintln!("fatal: {}", msg);
     }
@@ -608,7 +608,7 @@ fn install_panic_hook() {
 #[cfg(test)]
 mod test {
     use super::{Files, Location};
-    use ansi_term::Style;
+    use nu_ansi_term::Style;
     use saltwater_parser::data::lex::Span;
 
     fn pp<S: Into<Span>>(span: S, source: &str) -> String {
