@@ -8,7 +8,6 @@ edition = "2018"
 path = "lib.rs"
 
 [dependencies]
-lazy_static = "1"
 arcstr = "0.2.2"
 hexponent = "0.3"
 thiserror = "2"
