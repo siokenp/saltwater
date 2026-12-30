@@ -37,7 +37,7 @@ saltwater-codegen = { path = "saltwater-codegen", version = "0.11.1" }
 env_logger = { version = "0.11", default-features = false }
 log = "0.4"
 criterion = "0.3"
-walkdir = "2"
+walkdir = "3"
 
 [features]
 default = ["color-backtrace"]
