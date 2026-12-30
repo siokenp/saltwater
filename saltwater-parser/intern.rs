@@ -2,7 +2,7 @@ use std::fmt;
 use std::sync::RwLock;
 
 use lasso::{Rodeo, Spur};
-use lazy_static::lazy_static;
+use std::sync::LazyLock;
 
 /// A opaque identifier for a string which has been [interned].
 ///
@@ -21,10 +21,8 @@ impl fmt::Debug for InternedStr {
     }
 }
 
-lazy_static! {
-    pub static ref STRINGS: RwLock<Rodeo<Spur>> = RwLock::new(Rodeo::default());
-    static ref EMPTY_STRING: InternedStr = InternedStr::get_or_intern("");
-}
+pub static STRINGS: LazyLock<RwLock<Rodeo<Spur>>> = LazyLock::new(|| RwLock::new(Rodeo::default()));
+static EMPTY_STRING: LazyLock<InternedStr> = LazyLock::new(|| InternedStr::get_or_intern(""));
 
 /// Return a `&str` corresponding to this identifier.
 ///

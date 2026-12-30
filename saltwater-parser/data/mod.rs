@@ -116,6 +116,8 @@ mod tests {
 
 #[cfg(feature = "codegen")]
 mod codegen_impls {
+    use std::sync::LazyLock;
+
     use crate::arch::*;
     use crate::data::{
         error::CompileError,
@@ -134,10 +136,15 @@ mod codegen_impls {
 
     // TODO: make this const when const_if_match is stabilized
     // TODO: see https://github.com/rust-lang/rust/issues/49146
-    lazy_static::lazy_static! {
-        /// The calling convention for the current target.
-        pub(crate) static ref CALLING_CONVENTION: CallConv = CallConv::triple_default(&TARGET);
-    }
+
+    /// The calling convention for the current target.
+    pub(crate) static CALLING_CONVENTION: LazyLock<CallConv> =
+        LazyLock::new(|| CallConv::triple_default(&TARGET));
+
+    // lazy_static::lazy_static! {
+    //     /// The calling convention for the current target.
+    //     pub(crate) static ref CALLING_CONVENTION: CallConv = CallConv::triple_default(&TARGET);
+    // }
 
     impl FunctionType {
         pub fn should_return(&self) -> bool {
