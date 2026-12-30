@@ -23,7 +23,7 @@ documentation = "https://docs.rs/saltwater"
 
 [dependencies]
 nu-ansi-term = "0.50"
-arcstr = "0.2"
+arcstr = "1.2"
 tempfile = "3"
 pico-args = { version = "0.5", features = ["short-space-opt"] }
 color-backtrace = { version = "0.7", default-features = false, optional = true }

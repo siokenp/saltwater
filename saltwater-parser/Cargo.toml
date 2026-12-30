@@ -8,7 +8,7 @@ edition = "2018"
 path = "lib.rs"
 
 [dependencies]
-arcstr = "0.2.2"
+arcstr = "1.2"
 hexponent = "0.3"
 thiserror = "2"
 target-lexicon = "0.10"
