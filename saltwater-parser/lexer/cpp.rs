@@ -897,7 +897,7 @@ impl<'a> PreProcessor<'a> {
         let body = |this: &mut PreProcessor| {
             this.tokens_until_newline(true)
                 .into_iter()
-                .skip_while(PreProcessor::is_whitespace)  // TODO warning if nothing skips
+                .skip_while(PreProcessor::is_whitespace) // TODO warning if nothing skips
                 .map(|res| res.map(|loc| loc.data))
                 .collect::<Result<Vec<_>, Locatable<Error>>>()
         };
