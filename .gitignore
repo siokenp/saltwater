@@ -4,3 +4,4 @@
 /fuzz/afl/inputs
 /fuzz/afl/outputs
 /tests/*
+platform.info
