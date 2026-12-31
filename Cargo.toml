@@ -1,6 +1,6 @@
 [package]
 name = "saltwater"
-version = "0.11.1"
+version = "0.11.2"
 authors = [
   "Jynn Nelson <github@jyn.dev>",
   "Graham Scheaffer <me@gisch.dev>",
@@ -22,23 +22,21 @@ default-run = "swcc"
 documentation = "https://docs.rs/saltwater"
 
 [dependencies]
-ansi_term = "0.12"
-arcstr = "0.2"
+nu-ansi-term = "0.50"
+arcstr = "1.2"
 tempfile = "3"
-pico-args = { version = "0.3.4", features = ["short-space-opt"] }
-color-backtrace = { version = "0.4", default-features = false, optional = true }
-atty = { version = "0.2", default-features = false }
-git-testament = { version = "0.1", optional = true }
+pico-args = { version = "0.5", features = ["short-space-opt"] }
+color-backtrace = { version = "0.7", default-features = false, optional = true }
+git-testament = { version = "0.2", optional = true }
 rand = { version = "0.7", optional = true }
 rodio = { version = "0.11.0", optional = true }
-saltwater-parser = { path = "saltwater-parser", version = "0.11.1" }
-saltwater-codegen = { path = "saltwater-codegen", version = "0.11.1" }
+saltwater-parser = { path = "saltwater-parser", version = "0.11.2" }
+saltwater-codegen = { path = "saltwater-codegen", version = "0.11.2" }
 
 [dev-dependencies]
-env_logger = { version = "0.7", default-features = false }
+env_logger = { version = "0.11", default-features = false }
 log = "0.4"
-criterion = "0.3"
-walkdir = "2"
+walkdir = "3"
 
 [features]
 default = ["color-backtrace"]
@@ -57,10 +55,6 @@ path = "src/main.rs"
 name = "examples"
 harness = false
 required-features = ["jit"]
-
-[[bench]]
-name = "parens"
-harness = false
 
 [[test]]
 name = "jit"

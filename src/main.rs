@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use ansi_term::{ANSIString, Colour};
 use arcstr::ArcStr;
+use nu_ansi_term::{AnsiString, Color};
 use pico_args::Arguments;
 use saltwater_codegen::{assemble, compile, link};
 use saltwater_parser::data::{error::CompileWarning, Location};
@@ -17,9 +17,25 @@ use tempfile::NamedTempFile;
 static ERRORS: AtomicUsize = AtomicUsize::new(0);
 static WARNINGS: AtomicUsize = AtomicUsize::new(0);
 
+use std::io::IsTerminal;
+
+enum OutputStream {
+    Stdout,
+    Stderr,
+}
+
+impl OutputStream {
+    fn is_terminal(self) -> bool {
+        match self {
+            OutputStream::Stdout => std::io::stdout().is_terminal(),
+            OutputStream::Stderr => std::io::stderr().is_terminal(),
+        }
+    }
+}
+
 const HELP: &str = concat!(
     env!("CARGO_PKG_NAME"), " ", env!("CARGO_PKG_VERSION"), "\n",
-    "Jynn Nelson <github@jyn.dev>\n",
+    "siokenp <siokenp@gmail.com>\n",
     env!("CARGO_PKG_DESCRIPTION"), "\n",
     "Homepage: ", env!("CARGO_PKG_REPOSITORY"), "\n",
     "\n",
@@ -82,11 +98,11 @@ enum ColorChoice {
 }
 
 impl ColorChoice {
-    fn use_color_for(self, stream: atty::Stream) -> bool {
+    fn use_color_for(self, stream: OutputStream) -> bool {
         match self {
             ColorChoice::Always => true,
             ColorChoice::Never => false,
-            ColorChoice::Auto => atty::is(stream),
+            ColorChoice::Auto => stream.is_terminal(),
         }
     }
 }
@@ -208,10 +224,10 @@ fn handle_warnings(warnings: VecDeque<CompileWarning>, file_db: &Files, color: C
         msgs[rng.gen_range(0, msgs.len())]
     };
 
-    let tag = if color.use_color_for(atty::Stream::Stdout) {
-        Colour::Yellow.bold().paint(warn)
+    let tag = if color.use_color_for(OutputStream::Stdout) {
+        Color::Yellow.bold().paint(warn)
     } else {
-        ANSIString::from(warn)
+        AnsiString::from(warn)
     };
     for warning in warnings {
         print!(
@@ -375,8 +391,8 @@ fn parse_args() -> Result<(BinOpt, PathBuf), pico_args::Error> {
             // This is a little odd because `free` expects no arguments to be left,
             // so we have to parse it last.
             filename: input
-                .free_from_fn(str_to_path_buf)?
-                .unwrap_or_else(|| "-".into()),
+                .free_from_fn(str_to_path_buf)
+                .unwrap_or_else(|_| "-".into()),
         },
         color: color_choice,
     };
@@ -464,17 +480,17 @@ fn error<T: std::fmt::Display>(msg: T, location: Location, file_db: &Files, colo
         msgs[rng.gen_range(0, msgs.len())]
     };
 
-    let prefix = if color.use_color_for(atty::Stream::Stdout) {
-        Colour::Red.bold().paint(err)
+    let prefix = if color.use_color_for(OutputStream::Stdout) {
+        Color::Red.bold().paint(err)
     } else {
-        ANSIString::from(err)
+        AnsiString::from(err)
     };
     print!("{}", pretty_print(prefix, msg, location, file_db,));
 }
 
 #[must_use]
 fn pretty_print<T: std::fmt::Display>(
-    prefix: ANSIString,
+    prefix: AnsiString,
     msg: T,
     location: Location,
     file_db: &Files,
@@ -528,8 +544,8 @@ fn get_errors() -> usize {
 }
 
 fn fatal<T: std::fmt::Display>(msg: T, code: i32, color: ColorChoice) -> ! {
-    if color.use_color_for(atty::Stream::Stderr) {
-        eprintln!("{}: {}", Colour::Black.bold().paint("fatal"), msg);
+    if color.use_color_for(OutputStream::Stderr) {
+        eprintln!("{}: {}", Color::Black.bold().paint("fatal"), msg);
     } else {
         eprintln!("fatal: {}", msg);
     }
@@ -608,7 +624,7 @@ fn install_panic_hook() {
 #[cfg(test)]
 mod test {
     use super::{Files, Location};
-    use ansi_term::Style;
+    use nu_ansi_term::Style;
     use saltwater_parser::data::lex::Span;
 
     fn pp<S: Into<Span>>(span: S, source: &str) -> String {

@@ -3,6 +3,30 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.2] - 2026-12-31
+
+This is a dependency maintenance release: fourteen crates have been updated to their latest versions, replaced with other crates/`std` modules, or removed.
+
+### Dependencies
+- `ansi_term` 0.12 -> `nu-ansi-term` 0.50
+- `arcstr` 0.2 -> 1.2
+- `atty` 0.2 -> `std::io::IsTerminal`
+- `color-backtrace` 0.4 -> 0.7
+- `counter` 0.4 -> 0.7
+- `criterion` 0.3 -> removed
+- `env_logger` 0.7 -> 0.11
+- `git-testament` 0.1 -> 0.2
+- `lasso` 0.2 -> 0.7
+- `lazy_static` 1 -> `std::sync::LazyLock`
+- `pico-args` 0.3 -> 0.5
+- `thiserror` 1 -> 2
+- `time` 0.2 -> 0.3
+- `walkdir` 2 -> 3
+
+### Misc
+- Made `pre-compile.sh` more practical by removing `cargo fmt` and adjusting clippy options.
+- Removed a totally broken benchmark.
+
 ## [0.11.1] - 2026-12-22
 
 This release compiles with the current stable Rust toolchain and passes all tests under GitHub Actions CI.
@@ -11,7 +35,7 @@ This release compiles with the current stable Rust toolchain and passes all test
 - Applied workarounds for `OsString` type-inference quirks.
 - Fixed all Clippy warnings and doctest errors.
 - Migrated CI from Travis CI to GitHub Actions.
-- Simplified documentation for this prosonal fork.
+- Simplified documentation for this personal fork.
 
 ## [0.11.0] - 2020-07-24
 

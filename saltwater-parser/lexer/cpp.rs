@@ -23,13 +23,13 @@
 //!
 //! This is the file for the `PreProcessor`.
 
-use lazy_static::lazy_static;
-
 use arcstr::{ArcStr, Substr};
 use std::borrow::Cow;
 use std::collections::{HashMap, VecDeque};
 use std::convert::TryFrom;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+use time::macros::format_description;
 
 use super::files::FileProcessor;
 use super::replace::{replace, replace_iter, Definition, Definitions};
@@ -326,8 +326,8 @@ impl<'a> PreProcessor<'a> {
             TARGET.architecture, TARGET.operating_system, TARGET.environment
         );
 
-        let now = time::OffsetDateTime::try_now_local()
-            .unwrap_or_else(|_| time::OffsetDateTime::now_utc());
+        let now =
+            time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
 
         #[allow(clippy::inconsistent_digit_grouping)]
         let mut definitions = map! {
@@ -340,8 +340,8 @@ impl<'a> PreProcessor<'a> {
             "__STDC_NO_COMPLEX__".into() => int_def(1),
             "__STDC_NO_THREADS__".into() => int_def(1),
             "__STDC_NO_VLA__".into() => int_def(1),
-            "__DATE__".into() => str_def(now.format("%b %_d %Y")),
-            "__TIME__".into() => str_def(now.format("%H:%M:%S")),
+            "__DATE__".into() => str_def(now.format(format_description!("[month repr:short] [day padding:space] [year]")).unwrap()),
+            "__TIME__".into() => str_def(now.format(format_description!("[hour]:[minute]:[second]")).unwrap()),
         };
         definitions.extend(user_definitions);
         let mut search_path = vec![
@@ -1253,8 +1253,8 @@ impl TryFrom<&str> for DirectiveKind {
     }
 }
 
-lazy_static! {
-    static ref KEYWORDS: HashMap<&'static str, Keyword> = map!{
+static KEYWORDS: LazyLock<HashMap<&'static str, Keyword>> = LazyLock::new(|| {
+    map! {
         // control flow
         "if" => Keyword::If,
         "else" => Keyword::Else,
@@ -1311,8 +1311,8 @@ lazy_static! {
         "_Alignas" => Keyword::Alignas,
         "_Generic" => Keyword::Generic,
         "_Static_assert" => Keyword::StaticAssert,
-    };
-}
+    }
+});
 
 #[cfg(test)]
 mod tests {
@@ -1912,8 +1912,11 @@ h",
         fn assert_same_datetime(src: &str, cpp_src: &str, datetime: OffsetDateTime) {
             let mut preprocessor = PreProcessorBuilder::new(src).build();
             preprocessor.definitions.extend(map! {
-                "__DATE__".into() => str_def(&datetime.format("%b %_d %Y")),
-                "__TIME__".into() => str_def(&datetime.format("%H:%M:%S")),
+                "__DATE__".into() => str_def(&datetime.format(format_description!("[month repr:short] [day padding:space] [year]")).unwrap()),
+                "__TIME__".into() => str_def(&datetime.format(format_description!("[hour]:[minute]:[second]")).unwrap()),
+
+                // "__DATE__".into() => str_def(&datetime.format("%b %_d %Y")),
+                // "__TIME__".into() => str_def(&datetime.format("%H:%M:%S")),
             });
             assert!(
                 is_same_preprocessed(preprocessor, cpp(cpp_src)),
@@ -1933,12 +1936,13 @@ h",
         assert_same_datetime(
             "__DATE__|__TIME__",
             "\"Jan  1 1970\"|\"00:00:00\"",
-            OffsetDateTime::unix_epoch(),
+            OffsetDateTime::UNIX_EPOCH,
         );
         assert_same_datetime(
             "__DATE__|__TIME__",
             "\"Aug 16 2020\"|\"14:58:36\"",
-            OffsetDateTime::from_unix_timestamp(1_597_589_916),
+            OffsetDateTime::from_unix_timestamp(1_597_589_916).unwrap(),
+            // OffsetDateTime::from_unix_timestamp(1_597_589_916),
         );
 
         // Assert current date and time work (without checking value)
