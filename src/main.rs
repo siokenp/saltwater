@@ -25,7 +25,7 @@ enum OutputStream {
 }
 
 impl OutputStream {
-    fn is_terminal(self) -> bool {
+    fn is_terminal(&self) -> bool {
         match self {
             OutputStream::Stdout => std::io::stdout().is_terminal(),
             OutputStream::Stderr => std::io::stderr().is_terminal(),
